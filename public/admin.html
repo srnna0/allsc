@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Music Sync Player</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+        header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        .status {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        .status-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 15px;
+            border-radius: 5px;
+        }
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .search-box input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+        .search-box button {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .search-box button:hover {
+            background: #5568d3;
+        }
+        .search-results {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .result-item {
+            display: flex;
+            gap: 10px;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .result-item:hover {
+            background: #f5f5f5;
+        }
+        .result-item img {
+            width: 50px;
+            height: 50px;
+            border-radius: 5px;
+            object-fit: cover;
+        }
+        .result-info {
+            flex: 1;
+        }
+        .result-info .title {
+            font-weight: bold;
+            color: #333;
+            font-size: 0.9em;
+        }
+        .result-info .channel {
+            color: #999;
+            font-size: 0.8em;
+        }
+        .player {
+            text-align: center;
+        }
+        .now-playing {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 10px;
+        }
+        .now-playing img {
+            width: 100%;
+            height: 200px;
+            border-radius: 5px;
+            object-fit: cover;
+            margin-bottom: 10px;
+        }
+        .now-playing .title {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .now-playing .duration {
+            color: #999;
+            font-size: 0.9em;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #ff5252;
+        }
+        .progress {
+            width: 100%;
+            height: 5px;
+            background: #ddd;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+        .progress-bar {
+            height: 100%;
+            background: #667eea;
+            border-radius: 5px;
+            width: 0%;
+        }
+        .time-display {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .volume-control input {
+            flex: 1;
+        }
+        .playlist {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .playlist-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .playlist-item.active {
+            background: #667eea;
+            color: white;
+        }
+        .playlist-item img {
+            width: 40px;
+            height: 40px;
+            border-radius: 3px;
+            object-fit: cover;
+        }
+        .playlist-item-info {
+            flex: 1;
+            font-size: 0.9em;
+        }
+        .playlist-item-title {
+            font-weight: bold;
+        }
+        .error {
+            background: #ff6b6b;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        .success {
+            background: #51cf66;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎧 Admin DJ Panel</h1>
+            <div class="status">
+                <div class="status-item">
+                    <strong>Status:</strong> <span id="connection-status">Connecting...</span>
+                </div>
+                <div class="status-item">
+                    <strong>Listeners:</strong> <span id="listeners-count">0</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="content">
+            <!-- Search Section -->
+            <div class="card">
+                <h2>🔍 Cari Lagu</h2>
+                <div id="message" style="margin-bottom: 10px;"></div>
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="Cari lagu atau artis...">
+                    <button onclick="searchSongs()">Cari</button>
+                </div>
+                <div class="search-results" id="search-results"></div>
+            </div>
+
+            <!-- Player Section -->
+            <div class="card">
+                <h2>▶️ Player</h2>
+                <div class="now-playing" id="now-playing" style="display: none;">
+                    <img id="now-playing-img" src="" alt="Now playing">
+                    <div class="title" id="now-playing-title">-</div>
+                    <div class="duration" id="now-playing-duration">00:00 / 00:00</div>
+                </div>
+                <div class="controls">
+                    <button class="btn btn-primary" onclick="playPause()" id="play-btn">▶️ Play</button>
+                    <button class="btn btn-danger" onclick="stopMusic()">⏹️ Stop</button>
+                </div>
+                <div class="progress">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                <div class="time-display">
+                    <span id="current-time">00:00</span>
+                    <span id="total-time">00:00</span>
+                </div>
+                <div class="volume-control">
+                    <label>🔊 Volume:</label>
+                    <input type="range" id="volume-slider" min="0" max="100" value="100" onchange="changeVolume()">
+                    <span id="volume-value">100%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Playlist Section -->
+        <div class="card">
+            <h2>📋 Playlist</h2>
+            <div class="playlist" id="playlist"></div>
+        </div>
+    </div>
+
+    <script>
+        let ws;
+        let currentVideo = null;
+        let isPlaying = false;
+        let currentTime = 0;
+        let duration = 0;
+        let player;
+        let updateInterval;
+
+        const TAG = 'ADMIN';
+
+        function log(msg) {
+            console.log(`[${TAG}] ${msg}`);
+        }
+
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            ws = new WebSocket(`${protocol}//${window.location.host}`);
+
+            ws.onopen = () => {
+                log('Connected to server');
+                document.getElementById('connection-status').textContent = '✅ Connected';
+                ws.send(JSON.stringify({ type: 'register-admin' }));
+            };
+
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                handleMessage(data);
+            };
+
+            ws.onerror = (error) => {
+                log('WebSocket error: ' + error);
+                document.getElementById('connection-status').textContent = '❌ Error';
+            };
+
+            ws.onclose = () => {
+                log('Disconnected from server');
+                document.getElementById('connection-status').textContent = '⚠️ Disconnected';
+                setTimeout(connectWebSocket, 3000);
+            };
+        }
+
+        function handleMessage(data) {
+            switch (data.type) {
+                case 'admin-registered':
+                    log('Admin registered');
+                    break;
+            }
+        }
+
+        function formatTime(seconds) {
+            if (!seconds || isNaN(seconds)) return '00:00';
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const secs = Math.floor(seconds % 60);
+            if (hours > 0) {
+                return `${hours}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }
+            return `${minutes}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        async function searchSongs() {
+            const query = document.getElementById('search-input').value;
+            if (!query) {
+                showMessage('Masukkan query pencarian', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+                const results = await response.json();
+                displaySearchResults(results);
+            } catch (error) {
+                log('Search error: ' + error.message);
+                showMessage('Gagal mencari lagu', 'error');
+            }
+        }
+
+        function displaySearchResults(results) {
+            const container = document.getElementById('search-results');
+            container.innerHTML = '';
+            results.forEach((item) => {
+                const div = document.createElement('div');
+                div.className = 'result-item';
+                div.innerHTML = `
+                    <img src="${item.thumbnail}" alt="${item.title}">
+                    <div class="result-info">
+                        <div class="title">${item.title}</div>
+                        <div class="channel">${item.channelTitle}</div>
+                    </div>
+                `;
+                div.onclick = () => selectSong(item.videoId, item.title, item.thumbnail);
+                container.appendChild(div);
+            });
+        }
+
+        async function selectSong(videoId, title, thumbnail) {
+            try {
+                const response = await fetch(`/api/video/${videoId}`);
+                const video = await response.json();
+                currentVideo = { ...video, videoId };
+                displayNowPlaying();
+                addToPlaylist(video.videoId, video.title, video.thumbnail, video.duration);
+                playVideo();
+            } catch (error) {
+                log('Error selecting song: ' + error.message);
+                showMessage('Gagal memilih lagu', 'error');
+            }
+        }
+
+        function displayNowPlaying() {
+            if (!currentVideo) return;
+            const container = document.getElementById('now-playing');
+            container.style.display = 'block';
+            document.getElementById('now-playing-img').src = currentVideo.thumbnail;
+            document.getElementById('now-playing-title').textContent = currentVideo.title;
+            document.getElementById('total-time').textContent = formatTime(currentVideo.duration);
+            duration = currentVideo.duration;
+        }
+
+        function playVideo() {
+            if (!currentVideo) return;
+            isPlaying = true;
+            currentTime = 0;
+            document.getElementById('play-btn').textContent = '⏸️ Pause';
+            ws.send(JSON.stringify({
+                type: 'play',
+                videoId: currentVideo.videoId,
+                title: currentVideo.title,
+                thumbnail: currentVideo.thumbnail,
+                duration: currentVideo.duration,
+                startTime: 0
+            }));
+            startTimeUpdate();
+        }
+
+        function playPause() {
+            if (!currentVideo) {
+                showMessage('Pilih lagu terlebih dahulu', 'error');
+                return;
+            }
+            if (isPlaying) {
+                pauseMusic();
+            } else {
+                resumeMusic();
+            }
+        }
+
+        function pauseMusic() {
+            isPlaying = false;
+            document.getElementById('play-btn').textContent = '▶️ Play';
+            ws.send(JSON.stringify({
+                type: 'pause',
+                currentTime: currentTime
+            }));
+            clearInterval(updateInterval);
+        }
+
+        function resumeMusic() {
+            isPlaying = true;
+            document.getElementById('play-btn').textContent = '⏸️ Pause';
+            ws.send(JSON.stringify({
+                type: 'resume',
+                currentTime: currentTime
+            }));
+            startTimeUpdate();
+        }
+
+        function stopMusic() {
+            isPlaying = false;
+            currentTime = 0;
+            document.getElementById('play-btn').textContent = '▶️ Play';
+            clearInterval(updateInterval);
+            ws.send(JSON.stringify({
+                type: 'pause',
+                currentTime: 0
+            }));
+        }
+
+        function startTimeUpdate() {
+            clearInterval(updateInterval);
+            updateInterval = setInterval(() => {
+                if (isPlaying) {
+                    currentTime += 0.1;
+                    updateProgressBar();
+                    if (currentTime >= duration) {
+                        stopMusic();
+                    }
+                }
+            }, 100);
+        }
+
+        function updateProgressBar() {
+            const percent = (currentTime / duration) * 100;
+            document.getElementById('progress-bar').style.width = percent + '%';
+            document.getElementById('current-time').textContent = formatTime(currentTime);
+        }
+
+        function changeVolume() {
+            const volume = document.getElementById('volume-slider').value;
+            document.getElementById('volume-value').textContent = volume + '%';
+            ws.send(JSON.stringify({
+                type: 'volume',
+                volume: volume
+            }));
+        }
+
+        function addToPlaylist(videoId, title, thumbnail, duration) {
+            ws.send(JSON.stringify({
+                type: 'add-to-playlist',
+                videoId,
+                title,
+                thumbnail,
+                duration
+            }));
+            displayPlaylist([{ videoId, title, thumbnail, duration }]);
+        }
+
+        function displayPlaylist(items) {
+            const container = document.getElementById('playlist');
+            if (items.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999;">Playlist kosong</p>';
+                return;
+            }
+            container.innerHTML = items.map((item, idx) => `
+                <div class="playlist-item">
+                    <img src="${item.thumbnail}" alt="${item.title}">
+                    <div class="playlist-item-info">
+                        <div class="playlist-item-title">${item.title}</div>
+                        <div style="font-size: 0.8em;">${formatTime(item.duration)}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showMessage(msg, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.className = type;
+            messageDiv.textContent = msg;
+            setTimeout(() => {
+                messageDiv.textContent = '';
+            }, 3000);
+        }
+
+        document.getElementById('search-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') searchSongs();
+        });
+
+        connectWebSocket();
+    </script>
+</body>
+</html>

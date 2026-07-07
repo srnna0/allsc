@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Sync Player</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            text-align: center;
+            color: white;
+        }
+        .container h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+        .container p {
+            font-size: 1.2em;
+            margin-bottom: 40px;
+        }
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-admin {
+            background-color: #ff6b6b;
+            color: white;
+        }
+        .btn-admin:hover {
+            background-color: #ff5252;
+            transform: scale(1.05);
+        }
+        .btn-listener {
+            background-color: #4ecdc4;
+            color: white;
+        }
+        .btn-listener:hover {
+            background-color: #45b7aa;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 Music Sync Player</h1>
+        <p>Dengarkan musik bersama teman-teman dengan earphone masing-masing!</p>
+        <div class="buttons">
+            <a href="/admin.html" class="btn btn-admin">🎧 Saya DJ (Admin)</a>
+            <a href="/listener.html" class="btn btn-listener">👂 Saya Listener</a>
+        </div>
+    </div>
+</body>
+</html>
